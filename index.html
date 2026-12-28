@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter Arc</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="claude:search" content="Winter Arc: a phone shoot companion for a four-day Harbin vlog. Shows the current filming block with shots to tick off, questions to ask and things to avoid, plus a day schedule, time-stamped notes for editing and posting, and a nightly wrap checklist. A shot list, call sheet and production tracker.">
+<style>
+:root{--bg:#090c0f;--raise:#161c21;--line:#2a343b;--text:#f6f8f8;--soft:#a9b8c0;--must:#ffd84a;--ask:#86d6ff;--no:#ff8d7e;--ok:#66e3a6;--on:#090c0f;color-scheme:dark}
+.day{--bg:#fff;--raise:#e9eff2;--line:#c3ced4;--text:#090c0f;--soft:#43535c;--must:#7a5000;--ask:#005a88;--no:#ae2015;--ok:#00663c;--on:#fff;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}html:has(.day){background:#fff}html{background:#090c0f}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:18px/1.35 Roboto,system-ui,sans-serif;max-width:560px;margin:auto}
+button,textarea{font:inherit;color:inherit}
+button{background:var(--raise);border:0;border-radius:10px;min-height:52px;padding:8px 14px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--ask);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,.clock,.t{font-family:"Roboto Condensed",sans-serif-condensed,"Avenir Next Condensed",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:34px;line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:17px;font-weight:700;margin:26px 0 2px;display:flex;justify-content:space-between}
+.must{color:var(--must)}.ask{color:var(--ask)}.no{color:var(--no)}.ok{color:var(--ok)}.soft{color:var(--soft)}
+#top{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#top>div{flex:1;min-width:0}
+.clock{font-size:22px;font-weight:700;line-height:1.15}
+#when,#sync{font-size:15px;line-height:1.25}
+#top button{min-height:44px;font-size:15px;padding:6px 12px}
+#now{background:var(--must);color:var(--on)}
+main{flex:1;overflow-y:auto;padding:16px 16px 28px}
+.meta{color:var(--soft);font-size:16px;margin-top:6px}
+.point{margin-top:12px;font-size:18px}
+label.row{display:flex;gap:14px;align-items:flex-start;padding:13px 0;min-height:56px;border-bottom:1px solid var(--line);font-size:20px;line-height:1.28;cursor:pointer}
+.row input{appearance:none;flex:none;width:30px;height:30px;margin:0;border:2.5px solid var(--soft);border-radius:7px;display:grid;place-items:center}
+.row input:checked{background:var(--ok);border-color:var(--ok)}
+.row input:checked::after{content:"";width:8px;height:15px;border:solid var(--on);border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
+.row.is-must input:not(:checked){border-color:var(--must)}
+.row.is-must span{font-weight:600}
+.row:has(:checked) span{color:var(--soft);text-decoration:line-through}
+.row small{display:block;color:var(--soft);font-size:15px;font-weight:400}
+.warn li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:18px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.chips label{display:grid;place-items:center;min-height:50px;background:var(--raise);border-radius:10px;font-size:17px;font-weight:600;cursor:pointer;text-align:center}
+.chips input{position:absolute;opacity:0}
+.chips label:has(:checked){background:var(--ok);color:var(--on)}
+.chips label:has(:focus-visible){outline:3px solid var(--ask)}
+.wide{width:100%;margin-top:22px}
+.wide[aria-pressed=true]{background:var(--ok);color:var(--on)}
+#act{display:none;grid-template-columns:72px 1fr 72px;gap:8px;padding:8px 16px;border-top:1px solid var(--line)}
+#act button{min-height:58px;font-size:20px}
+#act .go{background:var(--text);color:var(--bg)}
+#act button:disabled{opacity:.3}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+nav button{background:none;border-radius:0;color:var(--soft);font-size:16px;padding:6px}
+nav [aria-current]{color:var(--text);box-shadow:inset 0 3px var(--text)}
+.seg{display:flex;gap:6px;margin-bottom:16px}
+.seg button{flex:1;padding:6px 4px;font-size:16px;line-height:1.15}
+.seg [aria-pressed=true]{background:var(--text);color:var(--bg)}
+.item{display:flex;width:100%;gap:12px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 0;font-weight:400}
+.item .t{flex:none;width:50px;font-weight:700;font-size:19px}
+.item b{flex:1;font-weight:600;font-size:18px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.item small{display:block;font-size:15px;font-weight:400}
+.item i{font-style:normal;font-variant-numeric:tabular-nums;flex:none}
+.text p{margin-top:8px}
+dialog{border:0;padding:16px;margin:auto auto 0;width:100%;max-width:560px;max-height:100%;background:var(--bg);color:var(--text);border-top:3px solid var(--text)}
+dialog::backdrop{background:#000a}
+dialog .seg{margin:12px 0 8px}
+dialog .chips{margin:8px 0}
+dialog .chips button{background:none;border:1.5px solid var(--line);font-size:15px;padding:4px;line-height:1.15}
+textarea{width:100%;height:112px;padding:12px;background:var(--raise);border:1px solid var(--line);border-radius:10px;font-size:20px;resize:none}
+.pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}
+.pair .go{background:var(--text);color:var(--bg);flex:2}
+</style>
+</head>
+<body>
+<header id="top"><div><div class="clock" id="clock"></div><div class="soft" id="when"></div><div id="sync" role="status"></div></div><button id="now" hidden>Go to now</button><button id="mode"></button></header>
+<main id="main" tabindex="-1"></main>
+<div id="act"><button id="prev" aria-label="Previous block">&#9664;</button><button class="go" id="add">Add note</button><button id="next" aria-label="Next block">&#9654;</button></div>
+<nav id="nav"><button data-tab="shoot">Shoot</button><button data-tab="plan">Plan</button><button data-tab="notes">Notes</button><button data-tab="wrap">Wrap</button></nav>
+<dialog id="sheet" aria-labelledby="sheetT">
+  <strong id="sheetT"></strong>
+  <div class="seg" id="kinds"></div>
+  <div class="chips" id="quick"></div>
+  <textarea id="txt" aria-label="Note" placeholder="What should future you know?"></textarea>
+  <div class="pair"><button id="del" class="no">Delete</button><button class="go" id="done">Done</button></div>
+</dialog>
+
+<script id="logic">
+// List prefixes: "!" = must get, "?" = optional.
+const DAYS=[
+{d:'2026-12-30',tab:'30 Dec',name:'The ambition',point:'Establish why Brad is here, what 2026 meant and what he is working toward.',top:'Airport intro, night cathedral, hotel arrival',
+ story:'Why Harbin, why now, what 2026 meant and what comes next.',
+ night:['Opening context captured','Travel transition captured','Family and cold reaction captured','Hotel workspace captured','Cathedral thumbnail captured'],tomorrow:'How does Brad turn ambition into action?'},
+{d:'2026-12-31',tab:'31 Dec',name:'Behind the build',point:'Show actual product work and set a concrete milestone for 2027.',top:'20 Reels, Dataset 01, EdgeFlo BTS, Investment #1',
+ story:'What exactly is he building, why does it matter, what real obstacle remains? Set a milestone to revisit.',
+ night:['Market captured','Reel batch captured','New Year message captured','Dataset 01 captured','Real EdgeFlo milestone captured','Investment captured or rescheduled'],tomorrow:'Why the work matters.'},
+{d:'2027-01-01',tab:'1 Jan',name:'The bigger picture',point:'New Year with family. Connect the work to what success means.',top:'Ice & Snow World, family moments, thumbnail',
+ story:'Celebrate the new year with family; connect work and success to why it matters.',
+ night:['Hero photos checked','Day/night contrast checked','One meaningful family moment captured']},
+{d:'2027-01-02',tab:'2 Jan',name:'Progress & next chapter',point:'Follow up on the real milestone and create a strong open loop for Part 2.',top:'Datasets 02 and 03, Diamond Sea, Giveaway #1, closing',
+ story:'Revisit the real milestone, show what changed, deliver the giveaway and investment if not yet filmed, and tease the Part 2 reveal.',
+ night:['Meaningful opening, linked to the 2027 ambition','Actual build and follow-up','Family and New Year','Confirmed giveaway #1','Genuine investment #1','10 Part 1 and 10 Part 2 Reels','Datasets 01 to 03, unique topics','Ads and sit-down, if approved','Thumbnail photos and clean plates','New Year greeting']}
+];
+const HOTEL='Shangri-La Harbin', ICE='Harbin Ice and Snow World';
+const B=[
+// 30 Dec
+{id:'airport',day:0,s:'06:00',e:'08:45',est:1,k:'Travel',n:'Airport opening hook',at:'Singapore Changi Airport',point:'Brad is closing 2026 with his family while building the next chapter of his trading business. Show WHY Harbin, not just travel.',
+ shots:['Departure sign','Luggage','Candid family','Terminal wide','Boarding','Window shots','Tease EdgeFlo mobile, the investment and the ice spectacle (pick up visual teaser later)'],
+ ask:['Why this trip now?','What does turning 24 mean?','What did 2026 teach you?','What do you still want to accomplish in 2027?'],no:['No passports or booking numbers in frame']},
+{id:'sq802',day:0,s:'08:45',e:'14:50',k:'Travel',n:'Flight SQ802 to Beijing',at:'Changi to Beijing Capital',fly:1,shots:['Aircraft window','Take-off and landing, where allowed','Short transition voiceover'],no:["Don't interrupt family or crew"]},
+{id:'transit',day:0,s:'14:50',e:'17:30',k:'Travel',n:'Beijing transit',at:'Beijing Capital International Airport',fly:1,shots:['Terminal establishing shot','Time passage','Onward gate','?Short update, only if time allows'],no:['Protect the connection: CA1611 at 17:30']},
+{id:'ca1611',day:0,s:'17:30',e:'19:25',k:'Travel',n:'Flight CA1611 to Harbin',at:'Beijing Capital to Harbin Taiping',fly:1,shots:['Arrival window and weather, if safe and permitted']},
+{id:'arrival',day:0,s:'19:25',e:'21:00',est:1,k:'Travel',n:'Arrival and hotel check-in',at:HOTEL+', 555 Youyi Road',point:'Arrive, check in and rest first.',
+ shots:['First cold reaction','Breath in the cold','Snow','Luggage','Car-window shots','Hotel exterior','Room reveal','Window view','Laptop/mobile workstation set up for Day 2'],
+ ask:['Why Harbin with your family at the end of this particular year?','How different is life from when you started trading?','What are you working toward next?']},
+{id:'stew',day:0,s:'21:00',e:'21:50',est:1,k:'Lifestyle',n:'Dinner: iron pot stew',at:'Wangji Chaihuo Iron Pot Stew',point:'Short natural scene only.',chk:['Restaurant still open after late arrival'],
+ shots:['Exterior sign','Steaming lid reveal','Firewood','Stew close-up','First bite','Family conversation and reactions'],ask:['First meal in Harbin: why bring family here?'],no:["Don't force a speech"]},
+{id:'sophia-night',day:0,s:'22:00',e:'22:30',est:1,k:'Thumbnail',n:'Saint Sophia Cathedral, night',at:'Saint Sophia Cathedral',point:'RAW thumbnail stills, wide and medium. Only if time and access allow. You match this wide again in daylight on 2 Jan.',
+ shots:['!Symmetrical illuminated wide','!Low-angle dome','!Brad walking towards the cathedral','!Clean background plates','!Portraits, negative space on the left','!Portraits, negative space on the right','!RAW stills, wide and medium'],
+ ask:['Did you imagine trips like this when you first traded?','What do you not take for granted now?']},
+{id:'clothing',day:0,s:'22:30',e:'23:00',est:1,k:'Wrap',n:'Winter clothing and daily wrap',at:'Yishanzhijia',point:'Only if the shop is open. Otherwise defer or skip.',shots:['?Outfit change or try-on','?Price tags','?Gloves and hat details','?Candid reaction','?Final look']},
+// 31 Dec
+{id:'market',day:1,s:'07:30',e:'09:00',k:'Lifestyle',n:'Morning market',at:"Jing'an Street Morning Market",chk:['Exact market pin and name confirmed with family'],
+ shots:['Steam from stalls','Wide street','Signs','Hands preparing food','Orders','Food close-ups',"Brad's first bite",'Family jokes and reaction','Breath in the cold'],
+ ask:['Last day of 2026: is there anything you need to finish or prepare before the new year? (Bridge to working at the hotel)']},
+{id:'setup',day:1,s:'09:00',e:'09:30',est:1,k:'Travel',n:'Transfer and Reels setup',at:HOTEL,point:'Minimise resets so 20 Reels fit in one hour.',fly:1,
+ chk:['All 20 approved scripts on the teleprompter','Lens clean','Phone and mic charged','Exposure and orientation locked','Quiet, window-lit background found']},
+{id:'reels',day:1,s:'09:30',e:'10:30',est:1,k:'Production',n:'20 iPhone Reels',at:HOTEL,point:'Vertical 9:16, about 3 minutes each. Slate each take. Clean delivery over many takes.',chk:['All claims substantiated, no guarantees','Missed scripts logged for pickup'],
+ groups:[['Part 1, 09:30 to 10:00',["You're Going to Be a Millionaire","Whatever Happens, You're Meant to Win","Don't Let Life Get in the Way of Your Dreams",'My 2027 Predictions for You','The Winning Streak','Life Audit','The Curse of Discipline','Tables Will Always Turn',"5 Things to Do if You're Hungry to Be a Millionaire Trader in 2027",'The Books You Should Read in 2027 (confirm title and count)']],
+ ['Part 2, 10:00 to 10:30',["You Could've Gotten the Money Earlier",'The More You Desperately Chase Money, the More It Evades You',"You're Building Your Character on GTA, I'm Building Mine IRL",'You Have to Be a Little Insane to Be a Trader','Chinese Philosophies That Will Change the Way You Trade','God Led You to Trading to Test Your Character',"If You Want to Learn How to Trade, Don't Do This",'The Market Reveals Your Relationship With Money',"I Made $566k From Gold and Here's My Complete Playbook",'My Strategy Behind the Trades']]]},
+{id:'hny',day:1,s:'10:30',e:'10:45',est:1,k:'Production',n:'Happy New Year message',at:HOTEL,point:'Warm and direct. Separate clip, ready to publish 1 Jan if approved.',shots:['2027 New Year message: thank the audience, one actionable lesson','Short alternate hook','Outro','Vertical and horizontal, as needed']},
+{id:'ds1',day:1,s:'10:45',e:'11:00',est:1,k:'Production',n:"Dataset 01: Why I'm Starting Over at 24",at:HOTEL,point:'Separate clean recording, not a repeat of vlog answers. Quiet window background. Last day of 2026, after the journey and market.',shots:['Dataset 01 recorded as its own clip'],
+ ask:['What was your biggest achievement this year?','What changed in your priorities?','What do you want to accomplish in 2027?','Why EdgeFlo specifically?','What milestone would show progress?','How is this ambition different from first starting trading?',"Bridge: can you show us what you've been working on?"]},
+{id:'bts',day:1,s:'11:00',e:'11:20',est:1,k:'Story',n:'EdgeFlo mobile, behind the build',at:HOTEL,point:'Set an honest open loop. You return to this same milestone on 2 Jan.',
+ shots:['Laptop over shoulder','App and device close-up','Testing one feature','Reviewing designs','Team/developer communication, with permission','Real screen recordings','A real product decision','Milestone stated on camera'],
+ ask:['What problem are you solving for traders?',"What is the app's current stage?","What's one challenge you're dealing with right now?",'Which measurable milestone do you want to reach next?'],no:['Blur confidential material','No manufactured progress or claims','Make clear it is software, not a broker']},
+{id:'songlei',day:1,s:'11:20',e:'12:30',est:1,k:'Lifestyle',n:'Songlei Plaza',at:'Songlei Plaza',point:'Keep it brief. Show family rather than a generic shopping montage.',shots:['Plaza facade','Entrance and escalator','Shops','Brad and family walking','Clothing or products','Prices and candid reactions']},
+{id:'hudaodao',day:1,s:'12:30',e:'13:30',est:1,k:'Lifestyle',n:'Lunch: Hu Daodao',at:'Hu Daodao',shots:['Restaurant exterior and menu','Dish reveal','Kitchen or prep, if permitted','Bite and family reaction'],ask:['What did you enjoy?'],no:['No repeated ambition talk']},
+{id:'invest',day:1,s:'13:30',e:'15:00',est:1,k:'Story',n:'Underground supermarket and Investment #1',at:'Songlei Plaza underground supermarket',point:'Aim for the investment segment at 13:40 to 14:00 in a quiet permitted spot. If impractical, use the hotel later or pick up privately on 2 Jan.',
+ shots:['Escalator','Shelves','Unusual local products','Prices','Brad comparing items','Family laughter','Investment: genuine research and decision','?Investment: confirmation, only if made'],
+ ask:['What will you actually invest in?',"What's the reason?",'What timeframe and risk?','What fits your 2027 goals?'],no:['Conceal balances and account IDs','No forced transaction','No promise of returns']},
+{id:'bath',day:1,s:'15:30',e:'18:00',est:1,k:'Lifestyle',n:'Bathhouse',at:'Bathhouse, exact venue to confirm',point:'Original visit window 3 to 4pm, duration estimated. No compulsory talking points.',chk:['Exact venue confirmed'],shots:['Exterior sign','Lobby and details, where permitted','Before and after reaction','Family, only with consent'],no:['NO filming inside bathing, changing or other private areas']},
+{id:'zhaolin',day:1,s:'18:30',e:'20:30',est:1,k:'Lifestyle',n:'Zhaolin Park Ice Lantern Show',at:'Zhaolin Park',chk:['Opening arrangements confirmed'],shots:['Entrance','Colourful lanterns','Illuminated ice corridors','Ice textures','Silhouettes','Family passing through','Reactions','Night portrait','Movement shot'],ask:['?If you could focus on one thing in 2027, what would it be, and why? (Bridge to midnight)']},
+{id:'countdown',day:1,s:'23:30',e:'00:15',est:1,k:'Lifestyle',n:"New Year's Eve countdown",at:'Harbin',point:'Optional, only if the family chooses to celebrate.',shots:['?Countdown','?Wide atmosphere','?Cheers at midnight','?Brad and family reaction','?"Happy New Year"','?Ambient audio'],no:['Respect family plans, no forced filming']},
+// 1 Jan
+{id:'daoli',day:2,s:'09:30',e:'10:30',k:'Lifestyle',n:'Daoli Market breakfast',at:'Daoli Market',point:'Family-first day.',shots:['Wide market','Stalls and cooking','Frozen pear juice, kvass or other signature food','Food details','First bite','Candid family',"?Short 'first morning of 2027' greeting"]},
+{id:'ice-day',day:2,s:'11:00',e:'13:00',k:'Thumbnail',n:'Ice & Snow World, daytime hero',at:ICE,point:'Priority thumbnail. Clean wide 16:9, expressive face, space for the title. Whole visit runs 11:00 to 20:45.',
+ shots:['!Main tower wide with Brad for scale','!Symmetrical ice architecture','!Low angle','!Clean plates','!RAW photo, Brad left','!RAW photo, Brad centre','!RAW photo, Brad right','Ice texture details','Walking transitions','Framing set to match tonight']},
+{id:'ice-play',day:2,s:'13:00',e:'16:00',est:1,k:'Lifestyle',n:'Ice & Snow World, family',at:ICE,point:'Queues vary. No compulsory dataset or ads today.',shots:['Ferris wheel or slide, if accessible and permitted','Scale shot','POV, where allowed','Candid family reactions','Ice details','Food and warm-up','?Natural app check, only if genuine and relevant']},
+{id:'ice-night',day:2,s:'16:00',e:'20:45',est:1,k:'Thumbnail',n:'Ice & Snow World, dusk to night',at:ICE,point:'Best thumbnail: face clear, warm coat contrast, ice palace behind. Enjoy the celebration, family first, leave by 20:45.',
+ shots:['Best thumbnail portrait','Clean plate','Match the daytime hero frame','Blue hour, if possible','Day-to-night contrast','Illuminated castles and corridors','Silhouettes','Wide crowds','Family reactions'],
+ ask:["?You've spoken about what you want to build in 2027. Being here with your family, what does the work actually mean?",'?What does success look like beyond money?']},
+{id:'nyd-dinner',day:2,s:'21:00',e:'22:00',est:1,k:'Lifestyle',n:"New Year's Day dinner",at:'Harbin',point:'No mandatory interview.',shots:['Table and dishes','Family laughter','Genuine recap of the day']},
+// 2 Jan
+{id:'followup',day:3,s:'07:00',e:'07:25',est:1,k:'Story',n:'EdgeFlo milestone follow-up',at:HOTEL,point:"Revisit the actual 31 Dec milestone. Honest setbacks are useful. Connect daily actions to the 2027 ambition.",shots:['Real test or progress','Comparison: screen and hands','Genuine decision or problem'],ask:['What changed since the last check?','What remains unresolved?',"What's next?"],no:['No invented demo or promises']},
+{id:'ds23',day:3,s:'07:25',e:'07:50',est:1,k:'Production',n:'Datasets 02 and 03',at:HOTEL,point:'Two separate clips. Clean window-lit background. Slate the titles.',shots:["Dataset 02: Being a Good Trader Doesn't Make You a Good CEO","Dataset 03: What You Don't See Behind Building an App"],
+ asks:[['Ask for 02: leadership',["What didn't trading prepare you for?",'Biggest leadership or team challenge?','A personal mistake?','What skill must you improve?']],['Ask for 03: the product',['Hardest feature or compromise?','What went wrong?',"How do you know it's ready?","How does this affect a real user's experience?"]]],
+ tip:['Tie 02 to the developer/design work you filmed','Tie 03 to the testing you filmed and the 2 Jan follow-up'],no:["Don't repeat 02's leadership angle in 03"]},
+{id:'wsc',day:3,s:'07:50',e:'08:30',est:1,k:'Production',n:'WSC ads, scripted',at:HOTEL,point:'Vertical or the required format. Script count still to be confirmed.',chk:['Exact approved scripts and count confirmed','Scripts on teleprompter','Audio clear','Light even','Framing checked'],shots:['Hook, body and CTA','Alternate hooks, where efficient'],no:['Current verified claims only']},
+{id:'sitdown',day:3,s:'08:30',e:'09:00',est:1,k:'Production',n:'Sit-down videos and pickups',at:HOTEL,point:'Separate files, clean opening and ending. Wrap by 09:00 for the market.',chk:['1 to 2 topics and runtime agreed'],shots:['Sit-down topic 1','?Sit-down topic 2','?Missed deliverables, if time allows'],no:['No reuse of dataset topics']},
+{id:'fendou',day:3,s:'09:30',e:'10:15',est:1,k:'Lifestyle',n:'奋斗副食 food market',at:'奋斗副食',point:'Short scene. Leave time to reach the tiger park.',shots:['Market sign','Stall prep','Sausages, Russian bread or skewers, if available','Food details','Brad ordering and tasting','Family']},
+{id:'tiger',day:3,s:'10:45',e:'12:00',est:1,k:'Lifestyle',n:'Siberian Tiger Forest Park',at:'Siberian Tiger Forest Park',point:'End time is an estimate. Allow for the transfer.',shots:['Entrance','Safari boarding','Wide snowy landscape','Telephoto tigers','Brad and family, authentic reactions'],no:['Stay inside permitted areas and safe viewpoints','No staging or forcing interactions']},
+{id:'diamond',day:3,s:'12:30',e:'13:15',est:1,k:'Thumbnail',n:'Diamond Sea ice thumbnail',at:'Songhua River Diamond Sea',point:'Brad in a contrasting coat, space for text. Moved from 12:15 to allow the tiger park transfer.',shots:['Hero blue ice textures','Low-angle wide','Brad against ice','Close portrait','Clean plates','Pose left','Pose centre','Pose right','?Phone/product shot against ice (record the app screen separately so it stays legible)'],no:['Public authorised access only','No climbing, no active ice extraction area','Skip if access or weather is unsafe']},
+{id:'laochang',day:3,s:'13:30',e:'14:15',est:1,k:'Lifestyle',n:'Lunch: Lao Chang spring pancakes',at:'老昌春饼',point:'Quick natural scene, then move on.',shots:['Thin pancakes','Fillings being prepared','Rolling','First bite and family reaction']},
+{id:'sophia-day',day:3,s:'14:30',e:'15:05',est:1,k:'Lifestyle',n:'Saint Sophia Cathedral, daytime',at:'Saint Sophia Cathedral',point:'Match the 30 Dec night composition. Moved from 12:00 because it clashed with the tiger park and Diamond Sea.',shots:['Match the symmetrical night wide in daylight','Brick and dome texture','Portrait','Walk toward the cathedral','Clean thumbnail photo']},
+{id:'central',day:3,s:'15:15',e:'16:15',est:1,k:'Lifestyle',n:'Central Avenue souvenirs',at:'Central Avenue',shots:['European facades','Cobblestones','Street arch or sign','Madier ice cream, if open','Souvenir shop: interaction, price, choice','Walking and candid family','Transition toward the wrap-up']},
+{id:'baroque',day:3,s:'16:30',e:'17:15',est:1,k:'Lifestyle',n:'Chinese Baroque Block',at:'Chinese Baroque Historic Block',shots:['Gateway','Courtyards','Lanterns','Historic facades','South Third Street','?Opera or stage, if available and permitted','Walking the street: wide, medium, details','Quiet giveaway backdrop scouted'],no:['Avoid busy or private areas']},
+{id:'giveaway',day:3,s:'17:15',e:'17:30',est:1,k:'Story',n:'Giveaway #1, Part 1',at:'Chinese Baroque Historic Block',point:'Quiet permitted courtyard, or pick up at the hotel. Separate from the Part 2 giveaway.',chk:['Actual prize confirmed','Entry rules confirmed','Winner selection confirmed'],shots:['Concise New Year thank-you','What the giveaway is','How to enter','Closing CTA'],no:["Don't promise an unapproved prize or terms","Don't require a purchase"]},
+{id:'closing',day:3,s:'18:00',e:'19:30',est:1,k:'Wrap',n:'Dinner and Part 1 closing',at:'Xiao Wei Chuan Dian',point:'Link the closing back to the opening.',shots:['Grill and skewers','Steam','First bite','Family wrap','Tease Changbaishan, Part 2 and the upcoming reveal','?Clean outro recorded separately, if noisy'],ask:['What did Harbin remind you about why you work?','What is the most important 2027 goal?',"What's the next actual EdgeFlo milestone?"],no:["Don't claim a launch date unless confirmed"]},
+{id:'hotel-wrap',day:3,s:'20:00',e:'21:00',est:1,k:'Wrap',n:'Hotel wrap, backups and pickups',at:HOTEL,point:'Run tonight\'s audit in the Wrap tab. Part 2 itinerary is not locked yet.',fly:1,shots:['?Missed investment, picked up privately','?Missed giveaway, picked up privately'],chk:['Files labelled by day, location and dataset','Batteries charged','Packed for the 3 Jan train, 07:18 departure','Boarding time verified']}
+];
+const DELIVER=['Vlog Part 1 footage, clean opening and closing','Datasets 01, 02 and 03 as separate labelled files','10 Part 1 and 10 Part 2 iPhone Reels, pickups if required','New Year greeting (countdown optional)','Giveaway #1 and genuine investment segment #1','EdgeFlo mobile BTS and authentic follow-up','WSC ads and approved sit-down videos','Thumbnail stills and clean plates','Two backups, folders named by date and location'];
+const BACKUP=['Backup copy 1','Backup copy 2'];
+const COVER=['Wide','Medium','Detail','Action','Reaction','Sound'];
+const KINDS=['Edit','Posting','Reshoot'];
+const QUICK=['Best take','Cold open','Thumbnail','Bad audio','Needs blur','Good Reel'];
+const DIRECTION=[['The film',["Working title: My Winter Arc: Building a $100M Trading App (an ambition, not a current valuation).",'A founder/trader documentary set in Harbin, not primarily a travel vlog. For a US trading and entrepreneur audience.','Core question: what does Brad want to accomplish in 2027, and what is he doing to make it real while spending time with his family?','Connect every major scene to a decision, challenge, lesson or emotional payoff.']],
+['The edit',['Cold open, 10 to 20 seconds: ice spectacle, a real EdgeFlo build moment, the personal stakes.','Say why the trip matters within the first minute.','Keep travel montages brief. Build scenes around action and reaction.','Show real product work before explaining the product. Not a sales pitch.','Meaningful transitions, subtitles where useful, USD equivalents only when appropriate and verified.','End on a clear Part 2 open loop.','No unsupported profit or launch claims.',"Don't assume why previous vlogs performed as they did without analytics."]],
+['Thumbnails, in order',['1. Ice & Snow World, 1 Jan: main tower by day and night, Brad in foreground, dramatic scale.','2. Diamond Sea, 2 Jan: blue ice, contrasting coat, phone/product alternative. Safe public access only.','3. Saint Sophia, 30 Dec night and 2 Jan day: strong centred background, separate subject poses.','All: horizontal RAW stills, face clearly lit, three positions, alternate expressions, clean background, wide and medium.']],
+['Datasets, no repeated topics',['01: the personal pivot from 2026 to 2027 and the ambition. Connect to EdgeFlo.','02: leadership, team, personal growth, a real mistake.','03: product challenge, trade-offs, actual user impact. No leadership material.','Part 2: reserve distinct topics once the itinerary and launch plan are final.']],
+['Part 2, still pending',['Separate giveaway, separate investment segment, distinct datasets.','EdgeFlo mobile reveal/demo and official announcement only when launch is confirmed.','This plan ends 2 January.']]];
+
+const clean=t=>t.replace(/^[!?]/,'');
+const key=(id,t)=>id+':'+clean(t);
+const shotsOf=b=>[...(b.shots||[]),...(b.groups||[]).flatMap(g=>g[1])];
+const asksOf=b=>[...(b.ask||[]),...(b.asks||[]).flatMap(g=>g[1])];
+const allOf=b=>[...(b.chk||[]),...shotsOf(b),...asksOf(b)];
+const at=(day,hm)=>Date.parse(DAYS[day].d+'T'+hm+':00+08:00'); // the whole trip is UTC+8, whatever the phone is set to
+for(const b of B){b.from=at(b.day,b.s);b.to=at(b.day,b.e);if(b.to<b.from)b.to+=864e5}
+const currentIndex=t=>{const i=B.findIndex(b=>t<b.to);return i<0?B.length-1:i};
+const china=(t,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hourCycle:'h23',...o}).format(t);
+const hm=t=>china(t,{hour:'2-digit',minute:'2-digit'});
+const stamp=t=>china(t,{day:'numeric',month:'short'})+' '+hm(t);
+const span=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return m>=2880?Math.round(m/1440)+' days':m>=60?Math.floor(m/60)+'h '+m%60+'m':m+' min'};
+// Ticks hold the time they changed, negative when unticked. Notes with empty text are deleted. Newest change wins.
+function merge(a,b){
+  const out={ticks:{...a.ticks},done:{...a.done},notes:{...a.notes}};
+  for(const f of['ticks','done'])for(const k in b[f])if(Math.abs(b[f][k])>Math.abs(out[f][k]||0))out[f][k]=b[f][k];
+  for(const k in b.notes)if(!out.notes[k]||b.notes[k].u>out.notes[k].u)out.notes[k]=b.notes[k];
+  return out}
+const same=(a,b)=>['ticks','done'].every(f=>Object.keys({...a[f],...b[f]}).every(k=>a[f][k]===b[f][k]))&&Object.keys({...a.notes,...b.notes}).every(k=>a.notes[k]?.u===b.notes[k]?.u);
+const live=st=>Object.values(st.notes).filter(n=>n.text.trim());
+function handoff(st,now){
+  const out=['WINTER ARC, HARBIN PART 1: HANDOFF','Exported '+stamp(now)+' (China time)'];
+  for(const k of KINDS){const ns=live(st).filter(n=>n.kind===k).sort((a,b)=>a.t-b.t);
+    out.push('',k.toUpperCase()+' NOTES',...(ns.length?ns.map(n=>`- ${stamp(n.t)} | ${B.find(b=>b.id===n.block).n} | ${n.text.trim()}`):['- none']))}
+  out.push('','NOT TICKED, BLOCKS STARTED SO FAR');
+  let any=0;
+  for(const b of B){if(b.from>now)continue;const miss=shotsOf(b).filter(t=>!(st.ticks[key(b.id,t)]>0));
+    if(miss.length){any=1;out.push(`${DAYS[b.day].tab} ${b.s} ${b.n}`,...miss.map(t=>'- '+(t[0]==='!'?'MUST GET: ':t[0]==='?'?'(optional) ':'')+clean(t)))}}
+  if(!any)out.push('- none');
+  for(const [h,ls] of DIRECTION.slice(0,2))out.push('',h.toUpperCase(),...ls.map(l=>'- '+l));
+  return out.join('\n');
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={ticks:{},done:{},notes:{}},light=false,localOk=true,cloud=null,remote=null,synced=false,timer;
+try{S=merge(S,JSON.parse(localStorage.getItem('winterarc')||'{}'));light=localStorage.getItem('winterarc-light')==='1'}catch(e){localOk=false}
+const on=(f,k)=>S[f][k]>0, flip=(f,k,v)=>{S[f][k]=v?Date.now():-Date.now();save()};
+function keepLocal(){try{localStorage.setItem('winterarc',JSON.stringify(S));localOk=true}catch(e){localOk=false}}
+function save(){keepLocal();synced=false;status();clearTimeout(timer);timer=setTimeout(push,600)}
+function status(){$('sync').textContent=synced?'Synced':localOk?'Saved on this device'+(offline?', works offline':''):'Not saved, check connection';$('sync').className=synced||localOk?'soft':'no'}
+let busy=false,offline=false;
+async function push(){if(!cloud||!remote||busy)return;
+  S=merge(S,remote);if(same(S,remote)){synced=true;return status()}
+  busy=true;const sent=S;
+  try{await cloud.set({json:JSON.stringify(sent)});remote=merge(remote,sent);synced=same(S,remote)}catch(e){synced=false}
+  busy=false;status();if(!synced){clearTimeout(timer);timer=setTimeout(push,5000)}}
+async function connect(){const db=await window.claude?.use('db');if(!db)return;
+  cloud=db.doc('shoot/state');
+  cloud.onSnapshot(x=>{if(!x.exists&&x.metadata?.fromCache)return;
+    remote=merge({ticks:{},done:{},notes:{}},x.exists?JSON.parse(x.data().json):{});
+    const before=S;S=merge(S,remote);keepLocal();
+    if(!same(before,S)&&!$('sheet').open)draw();push()},()=>{synced=false;status()})}
+let tab='shoot',i=currentIndex(Date.now()),day=B[i].day,left=false,kind='All',cur=null;
+
+const row=(id,t)=>`<label class="row${t[0]==='!'?' is-must':''}"><input type="checkbox" data-k="${esc(key(id,t))}"${on('ticks',key(id,t))?' checked':''}><span>${esc(clean(t))}${t[0]==='!'&&tab==='plan'?'<small>Must get</small>':t[0]==='?'?'<small>Optional</small>':''}</span></label>`;
+const rows=(id,h,c,l)=>l?`<h2 class="${c}">${esc(h)}</h2>${l.map(t=>row(id,t)).join('')}`:'';
+const got=(b,l)=>l.filter(t=>on('ticks',key(b.id,t))).length;
+const list=l=>`<ul class="warn">${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+const noteBtn=n=>`<button class="item" data-note="${n.id}"><span class="t">${hm(n.t)}</span><b>${esc(n.text)}<small class="soft">${n.kind}, ${esc(B.find(b=>b.id===n.block).n)}</small></b></button>`;
+
+const VIEW={
+shoot(){const b=B[i],ns=live(S).filter(n=>n.block===b.id),must=(b.shots||[]).filter(t=>t[0]==='!'),rest=(b.shots||[]).filter(t=>t[0]!=='!');
+  return `<h1>${esc(b.n)}</h1><p class="meta">${esc(b.at)}</p>${b.point?`<p class="point">${esc(b.point)}</p>`:''}
+  ${b.no?`<h2 class="no">Careful</h2>${list(b.no)}`:''}
+  ${rows(b.id,'Check first','soft',b.chk)}
+  ${shotsOf(b).length?`<h2 class="${must.length?'must':''}">${must.length?'Must get':'Shots'}<span id="cnt" class="soft"></span></h2>`:''}${must.map(t=>row(b.id,t)).join('')}
+  ${must.length&&rest.length?'<h2>Also shoot</h2>':''}${rest.map(t=>row(b.id,t)).join('')}
+  ${(b.groups||[]).map(g=>rows(b.id,g[0],'soft',g[1])).join('')}
+  ${rows(b.id,'Ask Brad','ask',b.ask)}${(b.asks||[]).map(g=>rows(b.id,g[0],'ask',g[1])).join('')}
+  ${b.tip?`<h2 class="soft">Link it</h2>${list(b.tip)}`:''}
+  ${b.fly||b.k==='Production'?'':`<h2>Coverage<span class="soft">hold 5 to 8 sec</span></h2><div class="chips">${COVER.map(c=>`<label><input type="checkbox" data-k="${b.id}:cover:${c}"${on('ticks',b.id+':cover:'+c)?' checked':''}>${c}</label>`).join('')}</div>`}
+  <button class="wide" id="fin" aria-pressed="${on('done',b.id)}">${on('done',b.id)?'Block complete':'Mark block complete'}</button>
+  ${ns.length?`<h2>Notes here</h2>${ns.map(noteBtn).join('')}`:''}`},
+plan(){const D=DAYS[day],c=currentIndex(Date.now());
+  return `<div class="seg">${DAYS.map((d,x)=>`<button data-day="${x}" aria-pressed="${x===day}">${d.tab}</button>`).join('')}</div>
+  <h1>${esc(D.name)}</h1><p class="point">${esc(D.point)}</p><p class="point must">Priority: ${esc(D.top)}</p>
+  <div class="seg" style="margin-top:16px"><button data-left="0" aria-pressed="${!left}">Schedule</button><button data-left="1" aria-pressed="${left}">Not shot yet</button></div>`+
+  B.map((b,x)=>{if(b.day!==day)return'';const l=shotsOf(b);
+    if(left){const m=l.filter(t=>!on('ticks',key(b.id,t)));return m.length?`<h2>${esc(b.n)}<span class="soft">${b.s}</span></h2>${m.map(t=>row(b.id,t)).join('')}`:''}
+    return `<button class="item" data-go="${x}"><span class="t">${b.s}</span><b>${esc(b.n)}<small class="${x===c?'must':'soft'}">${x===c?(Date.now()<b.from?'Next up, ':'Now, '):''}${b.k}, to ${b.e}${b.est?' (est.)':''}</small></b><i class="${on('done',b.id)?'ok':'soft'}">${on('done',b.id)?'Done ':''}${l.length?got(b,l)+'/'+l.length:''}</i></button>`}).join('')},
+notes(){const ns=live(S).filter(n=>kind==='All'||n.kind===kind).sort((a,b)=>b.t-a.t);let last='';
+  return `<div class="seg">${['All',...KINDS].map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k}</button>`).join('')}</div>
+  ${ns.map(n=>{const d=china(n.t,{weekday:'short',day:'numeric',month:'short'}),h=d!==last?`<h2>${last=d}</h2>`:'';return h+noteBtn(n)}).join('')||'<p class="point soft">No notes here yet. Tap Add note on the Shoot screen. Each note saves the time and location, so you can find the clip later.</p>'}
+  <button class="wide" id="share">Copy notes and missing shots</button>`},
+wrap(){const D=DAYS[day],id='wrap'+day;
+  return `<div class="seg">${DAYS.map((d,x)=>`<button data-day="${x}" aria-pressed="${x===day}">${d.tab}</button>`).join('')}</div>
+  <h1>Tonight's wrap</h1>${rows(id,'Back up','must',BACKUP)}${rows(id,day===3?'Part 1 audit':'Did you get it?','',D.night)}
+  ${D.tomorrow?`<h2>Tomorrow's story</h2><p class="point">${esc(D.tomorrow)}</p>`:''}
+  ${rows('final','Final deliverables','',DELIVER)}
+  <h2>The story, day by day</h2><div class="text">${DAYS.map(d=>`<p><b>${d.tab}.</b> ${esc(d.story)}</p>`).join('')}</div>
+  ${DIRECTION.map(([h,l])=>`<h2>${esc(h)}</h2><div class="text">${l.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`).join('')}
+  <h2>At every location</h2><div class="text"><p>Establish the scene, get Brad doing something, capture the reaction, collect natural sound. Record a link to the next story beat only if it adds information.</p><p>Stable 5 to 8 second wides, mediums and tight details with clean audio. RAW stills and clean plates where designated.</p><p>Protect client and account information. Get filming consent.</p></div>`}
+};
+function tick(){const b=B[i],t=Date.now(),c=currentIndex(t),sh=tab==='shoot';
+  $('clock').textContent=sh?`${DAYS[b.day].tab}, ${b.s} to ${b.e}`:hm(t);
+  $('when').textContent=!sh?'China time':t<b.from?`${hm(t)} now, starts in ${span(b.from-t)}`:t<b.to?`${hm(t)} now, ${span(b.to-t)} left`:`${hm(t)} now, ended`;
+  $('now').hidden=!sh||c===i;
+  if($('cnt')){const l=shotsOf(b);$('cnt').textContent=got(b,l)+' of '+l.length}}
+function draw(top){$('main').innerHTML=VIEW[tab]();if(top)$('main').scrollTop=0;
+  document.body.className=light?'day':'';$('mode').textContent=light?'Dark':'Bright';
+  $('act').style.display=tab==='shoot'?'grid':'none';$('prev').disabled=!i;$('next').disabled=i===B.length-1;
+  for(const b of $('nav').children)b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');tick()}
+function go(x){i=x;day=B[i].day;tab='shoot';draw(1)}
+
+// Notes save on every keystroke, so closing the app never loses one.
+function openNote(n){cur=n||{id:Date.now(),t:Date.now(),block:B[i].id,kind:'Edit',text:''};$('txt').value=cur.text;drawSheet();$('sheet').showModal();$('done').focus()}
+function drawSheet(){$('del').textContent='Delete';$('sheetT').textContent=stamp(cur.t)+', '+B.find(b=>b.id===cur.block).n;
+  $('kinds').innerHTML=KINDS.map(k=>`<button data-k2="${k}" aria-pressed="${k===cur.kind}">${k}</button>`).join('');
+  $('quick').innerHTML=QUICK.map(q=>`<button data-q="${q}">${q}</button>`).join('')}
+function keep(){const t=$('txt').value;if(!t.trim()&&!S.notes[cur.id])return;cur={...cur,text:t,u:Date.now()};S.notes[cur.id]=cur;save()}
+$('txt').oninput=keep;
+$('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k2){cur.kind=d.k2;drawSheet();if(cur.text.trim())keep()}
+  if(d.q){const v=$('txt').value.replace(/[.\s]+$/,'');$('txt').value=(v?v+'. ':'')+d.q+'. ';keep()}
+  if(b.id==='del'){if($('txt').value.trim()&&b.textContent==='Delete'){b.textContent='Tap to delete';return}$('txt').value='';keep();$('sheet').close()}
+  if(b.id==='done')$('sheet').close()};
+$('sheet').onclose=()=>draw();
+
+async function share(b){try{await navigator.clipboard.writeText(handoff(S,Date.now()));b.textContent='Copied, paste it anywhere'}catch(e){b.textContent='Copy was blocked, tap again'}}
+$('main').onchange=e=>{const k=e.target.dataset.k;if(!k)return;flip('ticks',k,e.target.checked);tick()};
+$('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)go(+d.go);else if(d.day){day=+d.day;draw(1)}else if(d.left){left=d.left==='1';draw()}else if(d.kind){kind=d.kind;draw(1)}
+  else if(d.note)openNote({...S.notes[d.note]});
+  else if(b.id==='share')share(b);
+  else if(b.id==='fin'){const id=B[i].id;flip('done',id,!on('done',id));draw()}};
+$('nav').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;draw(1)}};
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('add').onclick=()=>openNote();
+$('now').onclick=()=>go(currentIndex(Date.now()));
+$('mode').onclick=()=>{light=!light;try{localStorage.setItem('winterarc-light',light?1:0)}catch(e){}draw()};
+setInterval(tick,2e4);document.addEventListener('visibilitychange',tick);draw(1);status();connect();
+if(location.protocol!=='file:')navigator.serviceWorker?.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;status();navigator.storage?.persist?.()}).catch(()=>{});
+addEventListener('online',push);
+</script>
+</body>
+</html>
